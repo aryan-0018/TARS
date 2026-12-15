@@ -1,0 +1,26 @@
+[Unit]
+Description=TARS private workspace for team %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tars-%i
+WorkingDirectory=/opt/tars
+EnvironmentFile=/etc/tars/%i.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=tars/%i
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/tars/.venv/bin/python /opt/tars/run.py --data /var/lib/tars/%i --port ${TARS_PORT} --lan-origin ${TARS_LAN_ORIGIN} --tls-cert /etc/tars/%i.crt --tls-key /etc/tars/%i.key
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=45
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

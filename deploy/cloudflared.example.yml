@@ -1,0 +1,23 @@
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/tars-tunnel.json
+
+ingress:
+  - hostname: alpha.example.com
+    service: http://127.0.0.1:7781
+    originRequest:
+      httpHostHeader: alpha.example.com
+      access:
+        required: true
+        teamName: example-team
+        audTag:
+          - replace-with-alpha-access-audience
+  - hostname: beta.example.com
+    service: http://127.0.0.1:7782
+    originRequest:
+      httpHostHeader: beta.example.com
+      access:
+        required: true
+        teamName: example-team
+        audTag:
+          - replace-with-beta-access-audience
+  - service: http_status:404

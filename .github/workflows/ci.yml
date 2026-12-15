@@ -1,0 +1,49 @@
+name: TARS CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OLLAMA_BASE_URL: http://127.0.0.1:1
+      TARS_DISABLE_RELOAD: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -c constraints-linux-py312.txt
+
+      - name: Verify Python bytecode compilation
+        run: python -m compileall -q apps run.py tars_cli.py
+
+      - name: Run TARS Sentinel SARIF check on apps
+        run: python tars_cli.py check --path apps --format sarif --output /tmp/tars.sarif
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Build frontend production bundle
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build

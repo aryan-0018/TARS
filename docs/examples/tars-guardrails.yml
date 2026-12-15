@@ -1,0 +1,34 @@
+# Example GitHub Actions workflow for repositories enforced by TARS Sentinel.
+# Copy this file to `.github/workflows/tars-guardrails.yml` in your target repository.
+name: TARS Architectural Guardrails
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  sentinel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run TARS AST & Decision Invariants (SARIF)
+        run: |
+          python tars_cli.py check --path . --format sarif --output tars-results.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: tars-results.sarif

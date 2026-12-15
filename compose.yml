@@ -1,0 +1,30 @@
+services:
+  tars:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:7777:7777"
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      TARS_LICENSE_KEY: ${TARS_LICENSE_KEY:-}
+      TARS_LICENSE_FILE: ${TARS_LICENSE_FILE:-}
+      TARS_REQUIRE_LICENSE: ${TARS_REQUIRE_LICENSE:-0}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - tars_data:/data
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  tars_data:
+  ollama_models:
